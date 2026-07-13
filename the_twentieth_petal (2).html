@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Twentieth Petal</title>
+    
+    <!-- Tailwind CSS Engine -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts Integration -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-midnight: #0d070b;
+            --bg-plum: #180f14;
+            --rose-gold: #b76e79;
+            --rose-gold-light: #e0b0b6;
+            --champagne: #f3e5ab;
+            --warm-ivory: #faf6f0;
+            --sage-green: #5b6c52;
+            --blush-pink: #fcdad7;
+            --blue-lily-glow: #7ba4cf;
+            --font-title: 'Cormorant Garamond', serif;
+            --font-body: 'EB Garamond', serif;
+            --font-script: 'Great Vibes', cursive;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: var(--bg-midnight);
+            color: var(--warm-ivory);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            transition: background 3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body.gate-active {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        body.sunrise-active {
+            background-color: #2b161e;
+            background-image: radial-gradient(circle at top, #48212a 0%, #1c0e14 100%);
+        }
+
+        .garden-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, transparent 30%, rgba(13, 7, 11, 0.9));
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .gold-mist-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 70% 30%, rgba(243, 229, 171, 0.05) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 49;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-midnight);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--rose-gold);
+            border-radius: 4px;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        @keyframes swayOrganic {
+            0%, 100% { transform: rotate(-1deg); }
+            50% { transform: rotate(2deg); }
+        }
+        @keyframes subtlePulse {
+            0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 5px var(--rose-gold-light)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 15px var(--rose-gold)); }
+        }
+
+        .float-animate {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+        .sway-animate {
+            animation: swayOrganic 8s ease-in-out infinite;
+        }
+        .pulse-glow {
+            animation: subtlePulse 4s ease-in-out infinite;
+        }
+
+        .journal-book {
+            background: #fdfaf2;
+            background-image: radial-gradient(circle at 50% 50%, #fffcf5 0%, #f5ecd8 100%);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(139, 90, 43, 0.15);
+            border: 1px solid #d4c4b5;
+        }
+
+        .book-spine {
+            background: linear-gradient(90deg, rgba(0,0,0,0.12) 0%, rgba(255,255,255,0.05) 50%, rgba(0,0,0,0.12) 100%);
+            box-shadow: inset 1px 0 3px rgba(0,0,0,0.15), inset -1px 0 3px rgba(0,0,0,0.15);
+        }
+
+        .journal-page-leaf {
+            font-family: var(--font-body);
+            color: #2c2520;
+        }
+
+        .stepping-stone {
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            background: radial-gradient(circle at 30% 30%, #3a2a32 0%, #1e1219 100%);
+            border: 1px solid rgba(183, 110, 121, 0.2);
+        }
+        .stepping-stone:hover {
+            transform: scale(1.15) translateY(-5px);
+            box-shadow: 0 10px 25px rgba(183, 110, 121, 0.4);
+            border-color: var(--rose-gold-light);
+        }
+        .stepping-stone.stone-active {
+            background: radial-gradient(circle at 30% 30%, #b76e79 0%, #442429 100%);
+            box-shadow: 0 0 20px rgba(183, 110, 121, 0.6);
+            border-color: #faf6f0;
+        }
+    </style>
+</head>
+<body class="gate-active select-none">
+
+    <!-- Audio Layer -->
+    <audio id="bg-music" src="music/honey-i-love-you.mp3" preload="auto" loop></audio>
+
+    <!-- Global Visual FX -->
+    <div class="garden-overlay"></div>
+    <div class="gold-mist-layer"></div>
+    <div class="fixed inset-0 pointer-events-none z-30" id="particle-field"></div>
+
+    <!-- UTILITY BAR -->
+    <div class="fixed top-4 right-4 z-50 flex gap-4">
+        <button id="sound-toggle" class="bg-black/40 hover:bg-black/60 border border-[--rose-gold]/40 px-4 py-2 rounded-full text-xs tracking-widest uppercase transition-all duration-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-400" id="sound-indicator"></span>
+            <span id="sound-text">Sound: Click Enter Gate First</span>
+        </button>
+        <button id="reset-journey" class="bg-black/40 hover:bg-black/60 border border-white/20 px-4 py-2 rounded-full text-xs tracking-widest uppercase transition-all duration-300">
+            Reset Gate
+        </button>
+    </div>
+
+    <!-- SMART DIAGNOSTIC DEBUG PANEL -->
+    <div id="audio-error-panel" class="fixed bottom-6 left-6 z-[250] max-w-sm bg-red-950/95 border border-red-500/40 p-5 rounded-lg shadow-2xl backdrop-blur-md hidden text-left transition-all">
+        <div class="flex justify-between items-start mb-3">
+            <span class="text-sm font-semibold text-red-300 flex items-center gap-2">
+                ⚠️ Audio Loading Diagnosis
+            </span>
+            <button class="text-red-300 hover:text-white text-lg font-bold" onclick="document.getElementById('audio-error-panel').classList.add('hidden')">&times;</button>
+        </div>
+        <p class="text-xs text-red-200/80 leading-relaxed mb-4">
+            We tried loading <code class="bg-black/30 px-1 py-0.5 rounded text-yellow-300">music/honey-i-love-you.mp3</code> but your browser couldn't play it. Let's fix this in 3 easy steps:
+        </p>
+        <ul class="space-y-2.5 text-xs text-white/90 font-sans">
+            <li class="flex items-start gap-2">
+                <span class="bg-red-500/30 text-red-200 rounded-full w-4 h-4 flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                <span>Make sure the folder is named exactly <strong class="text-yellow-300">music</strong> (all lowercase).</span>
+            </li>
+            <li class="flex items-start gap-2">
+                <span class="bg-red-500/30 text-red-200 rounded-full w-4 h-4 flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                <span>Make sure the song is named exactly <strong class="text-yellow-300">honey-i-love-you.mp3</strong> (not capital letters or spaces).</span>
+            </li>
+            <li class="flex items-start gap-2">
+                <span class="bg-red-500/30 text-red-200 rounded-full w-4 h-4 flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                <span>Check for a <strong class="text-yellow-300">double extension</strong>. Since computers hide extensions, it might be named <code class="bg-black/30 px-1 text-red-300">honey-i-love-you.mp3.mp3</code>. Rename it to just <code class="bg-black/30 px-1 text-green-300">honey-i-love-you</code>.</span>
+            </li>
+        </ul>
+        <div class="mt-4 pt-3 border-t border-red-500/20 text-center">
+            <p class="text-[10px] text-red-300 italic">Currently playing the procedural ambient synthesizer instead...</p>
+        </div>
+    </div>
+
+    <!-- ACT I: THE WROUGHT-IRON GATE (Splash Screen) -->
+    <main class="fixed inset-0 z-[100] flex justify-center items-center overflow-hidden transition-all duration-[2.5s] ease-in-out bg-[#0a0508]" id="gate-screen">
+        <div class="absolute inset-0 bg-radial-gradient from-[--bg-plum] to-transparent opacity-60 pointer-events-none"></div>
+
+        <!-- Left Gate Leaf -->
+        <div class="absolute inset-y-0 left-0 w-1/2 border-r border-[--rose-gold]/10 transition-transform duration-[3s] ease-in-out origin-left flex justify-end" id="left-gate">
+            <svg class="h-full w-auto aspect-[1/2] opacity-25 text-[--rose-gold] max-w-full" fill="none" stroke="currentColor" viewBox="0 0 200 400">
+                <path stroke-width="1.5" d="M200 0 C150 50 150 150 200 200 C100 250 100 350 200 400" />
+                <path stroke-width="1" d="M200 50 C120 100 120 180 200 220 M200 250 C110 280 110 320 200 350" />
+                <path stroke="var(--sage-green)" stroke-width="1" d="M200 20 C140 100 130 250 200 380" />
+                <circle cx="160" cy="180" r="3" fill="var(--rose-gold-light)" />
+                <circle cx="140" cy="280" r="4" fill="var(--blush-pink)" />
+            </svg>
+        </div>
+
+        <!-- Right Gate Leaf -->
+        <div class="absolute inset-y-0 right-0 w-1/2 border-l border-[--rose-gold]/10 transition-transform duration-[3s] ease-in-out origin-right flex justify-start" id="right-gate">
+            <svg class="h-full w-auto aspect-[1/2] opacity-25 text-[--rose-gold] max-w-full" fill="none" stroke="currentColor" viewBox="0 0 200 400">
+                <path stroke-width="1.5" d="M0 0 C50 50 50 150 0 200 C100 250 100 350 0 400" />
+                <path stroke-width="1" d="M0 50 C80 100 80 180 0 220 M0 250 C90 280 90 320 0 350" />
+                <path stroke="var(--sage-green)" stroke-width="1" d="M0 20 C60 100 70 250 0 380" />
+                <circle cx="40" cy="180" r="3" fill="var(--rose-gold-light)" />
+                <circle cx="60" cy="280" r="4" fill="var(--blush-pink)" />
+            </svg>
+        </div>
+
+        <!-- Center Entrance Content -->
+        <div class="relative z-10 text-center px-4 max-w-2xl transform transition-transform duration-[2.5s]" id="gate-content">
+            <div class="mb-8 relative flex justify-center cursor-pointer group" id="gate-lily-interact">
+                <div class="absolute inset-0 bg-[--rose-gold-light]/10 blur-xl rounded-full scale-75 group-hover:scale-110 transition-transform duration-1000"></div>
+                <svg class="w-32 h-32 text-white float-animate pulse-glow" viewBox="0 0 100 100" fill="currentColor">
+                    <defs>
+                        <radialGradient id="lily-glow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff" />
+                            <stop offset="60%" stop-color="var(--rose-gold-light)" />
+                            <stop offset="100%" stop-color="var(--bg-midnight)" />
+                        </radialGradient>
+                    </defs>
+                    <path d="M50 80 C40 60 25 50 25 35 C25 20 40 10 50 30 C60 10 75 20 75 35 C75 50 60 60 50 80 Z" fill="url(#lily-glow)" opacity="0.9"/>
+                    <path d="M50 80 C35 70 15 50 20 30 C22 20 32 15 42 35 C35 15 55 5 50 30" stroke="var(--rose-gold-light)" stroke-width="0.5" fill="none"/>
+                    <circle cx="50" cy="40" r="2" fill="var(--champagne)" />
+                </svg>
+            </div>
+
+            <h1 class="text-4xl md:text-6xl font-light tracking-[0.25em] text-[--rose-gold-light] font-[--font-title] mb-2 uppercase">The Twentieth Petal</h1>
+            <p class="text-lg md:text-xl font-light tracking-[0.1em] text-white/60 mb-8 italic">Welcome to My Garden</p>
+            
+            <button class="gate-enter-btn rounded-md border border-[--rose-gold] py-3 px-12 transition-all duration-700 hover:tracking-[0.25em] bg-black/40 shadow-lg" id="enter-garden-btn">
+                Enter the Garden
+            </button>
+            <p class="text-xs text-white/30 mt-4 tracking-widest uppercase">Click to open the iron gates</p>
+        </div>
+    </main>
+
+    <!-- ACT II & III: THE SCROLLING GARDEN NARRATIVE -->
+    <div class="hidden opacity-0 transition-opacity duration-1000" id="main-garden-walk">
+        
+        <!-- SECTION 1: THE CHERRY BLOSSOM WALK -->
+        <section class="min-height-screen relative py-32 flex flex-col items-center justify-center border-b border-[--rose-gold]/10">
+            <div class="max-w-3xl text-center px-6 story-block opacity-0 translate-y-12 transition-all duration-1000">
+                <span class="font-[--font-script] text-5xl md:text-7xl text-[--rose-gold] block mb-6">Grace</span>
+                <h2 class="text-3xl md:text-5xl font-light font-[--font-title] text-[--rose-gold-light] mb-8 leading-snug">
+                    "Some gardens are grown with seasons.<br> This one was grown with memories."
+                </h2>
+                <p class="text-base md:text-lg leading-relaxed text-white/80 max-w-xl mx-auto italic">
+                    You are stepping into nineteen years of quiet prayers and unfolding grace, designed specifically to lead you to this exact moment. Let the path carry you.
+                </p>
+
+                <!-- Stepping Stones -->
+                <div class="mt-16">
+                    <p class="text-xs tracking-widest text-[--rose-gold-light]/50 uppercase mb-4">Tap the pathway stones to uncover hidden truths</p>
+                    <div class="flex flex-wrap justify-center gap-4 max-w-lg mx-auto" id="stepping-stones-container"></div>
+                    <div id="stone-verse-box" class="mt-8 p-6 bg-black/40 border border-[--rose-gold]/20 rounded-lg max-w-lg mx-auto opacity-0 scale-95 transition-all duration-500 hidden text-center">
+                        <p class="text-sm font-medium tracking-wide text-white" id="stone-verse-title"></p>
+                        <p class="text-xs text-[--rose-gold-light] mt-1 font-light italic" id="stone-verse-content"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LILY 1: SANCTUARY -->
+        <section class="min-height-screen relative py-32 flex flex-col items-center justify-center border-b border-[--rose-gold]/10">
+            <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-6 story-block opacity-0 translate-y-12 transition-all duration-1000">
+                <div class="flex justify-center">
+                    <svg class="w-64 h-64 text-white float-animate" viewBox="0 0 100 100" fill="currentColor">
+                        <defs>
+                            <radialGradient id="lily1-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff" />
+                                <stop offset="50%" stop-color="var(--blush-pink)" />
+                                <stop offset="100%" stop-color="transparent" />
+                            </radialGradient>
+                        </defs>
+                        <g filter="drop-shadow(0 15px 15px rgba(183,110,121,0.25))">
+                            <path d="M50 90 C30 70 15 45 25 25 C30 15 45 35 50 15 C55 35 70 15 75 25 C85 45 70 70 50 90 Z" fill="url(#lily1-glow)" />
+                            <path d="M50 90 C45 65 30 50 35 30 M50 90 C55 65 70 50 65 30" stroke="var(--rose-gold-light)" stroke-width="0.8" fill="none" />
+                            <line x1="50" y1="90" x2="50" y2="45" stroke="var(--champagne)" stroke-width="1" />
+                            <circle cx="50" cy="45" r="3" fill="var(--champagne)" />
+                            <circle cx="45" cy="48" r="2" fill="var(--rose-gold-light)" />
+                            <circle cx="55" cy="48" r="2" fill="var(--rose-gold-light)" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <span class="text-xs tracking-[0.25em] text-[--rose-gold-light] font-semibold uppercase block mb-2">The First Lily &mdash; Sanctuary</span>
+                    <h3 class="text-4xl font-light font-[--font-title] text-white mb-6">Emotional Security</h3>
+                    <blockquote class="border-l-2 border-[--rose-gold] pl-4 italic text-white/90 text-lg mb-6 leading-relaxed">
+                        "I'll treasure you as I treasure the first lily in my garden."
+                    </blockquote>
+                    <p class="text-sm text-white/60 leading-relaxed mb-6">
+                        This reflects the beginning of the journey. The place where love first became safety. In a world full of changes, you have become a rest, a shelter, and a quiet home.
+                    </p>
+                    <button class="flex items-center gap-2 group text-xs tracking-widest text-[--rose-gold-light] uppercase font-bold" id="journal-trigger-btn">
+                        <span class="w-6 h-6 rounded-full border border-[--rose-gold] flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-[--rose-gold]/20">📖</span>
+                        Open the Weathered Journal
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LILY 2: MAJESTY -->
+        <section class="min-height-screen relative py-32 flex flex-col items-center justify-center border-b border-[--rose-gold]/10">
+            <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-6 story-block opacity-0 translate-y-12 transition-all duration-1000">
+                <div class="text-left order-2 md:order-1">
+                    <span class="text-xs tracking-[0.25em] text-[--rose-gold-light] font-semibold uppercase block mb-2">The Second Lily &mdash; Majesty</span>
+                    <h3 class="text-4xl font-light font-[--font-title] text-white mb-6">Dignity & Quiet Strength</h3>
+                    <blockquote class="border-l-2 border-[--rose-gold] pl-4 italic text-white/90 text-lg mb-6 leading-relaxed">
+                        "True beauty is carried in character. Gentleness has always been your greatest strength."
+                    </blockquote>
+                    <p class="text-sm text-white/60 leading-relaxed mb-6">
+                        Bathed in soft morning light, this lily honors nobility of character. True dignity does not demand to be noticed—it stands quiet and steadfast, matching softness with unmatched moral grace.
+                    </p>
+                </div>
+                <div class="flex justify-center order-1 md:order-2">
+                    <svg class="w-64 h-64 text-white float-animate" viewBox="0 0 100 100" fill="currentColor">
+                        <defs>
+                            <radialGradient id="lily2-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#faf6f0" />
+                                <stop offset="60%" stop-color="var(--champagne)" />
+                                <stop offset="100%" stop-color="transparent" />
+                            </radialGradient>
+                        </defs>
+                        <g filter="drop-shadow(0 15px 15px rgba(243,229,171,0.25))">
+                            <path d="M50 90 C35 60 20 40 25 20 C35 15 45 35 50 15 C55 35 65 15 75 20 C80 40 65 60 50 90 Z" fill="url(#lily2-glow)" />
+                            <path d="M50 90 C45 60 30 40 40 25" stroke="var(--champagne)" stroke-width="0.8" fill="none" />
+                            <path d="M50 90 C55 60 70 40 60 25" stroke="var(--champagne)" stroke-width="0.8" fill="none" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- LILY 3: COVENANT -->
+        <section class="min-height-screen relative py-32 flex flex-col items-center justify-center border-b border-[--rose-gold]/10">
+            <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-6 story-block opacity-0 translate-y-12 transition-all duration-1000">
+                <div class="flex justify-center">
+                    <svg class="w-64 h-64 text-white float-animate" viewBox="0 0 100 100" fill="currentColor">
+                        <defs>
+                            <radialGradient id="lily3-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff" />
+                                <stop offset="70%" stop-color="#fcaeb6" />
+                                <stop offset="100%" stop-color="transparent" />
+                            </radialGradient>
+                        </defs>
+                        <g filter="drop-shadow(0 15px 15px rgba(252,174,182,0.25))">
+                            <path d="M50 90 C30 70 15 45 25 25 C30 15 45 35 50 15 C55 35 70 15 75 25 C85 45 70 70 50 90 Z" fill="url(#lily3-glow)" />
+                            <path d="M50 90 C40 80 30 70 30 50 M50 90 C60 80 70 70 70 50" stroke="#fcaeb6" stroke-width="0.7" fill="none" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <span class="text-xs tracking-[0.25em] text-[--rose-gold-light] font-semibold uppercase block mb-2">The Third Lily &mdash; Covenant</span>
+                    <h3 class="text-4xl font-light font-[--font-title] text-white mb-6">Responsibility & Joy</h3>
+                    <blockquote class="border-l-2 border-[--rose-gold] pl-4 italic text-white/90 text-lg mb-6 leading-relaxed">
+                        "Some people bloom wherever they are planted. You help others bloom too."
+                    </blockquote>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        Surrounded by the warm glow of relationship, this flourishes as a pink bloom under soft rainfall. It represents tenderness, protective shelter, and a solemn commitment to seek grace, forgiveness, and active presence over easy words.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LILY 4: MYSTERY -->
+        <section class="min-height-screen relative py-32 flex flex-col items-center justify-center border-b border-[--rose-gold]/10 bg-gradient-to-b from-transparent to-[#0a0f18]/40">
+            <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-6 story-block opacity-0 translate-y-12 transition-all duration-1000">
+                <div class="text-left order-2 md:order-1">
+                    <span class="text-xs tracking-[0.25em] text-[--rose-gold-light] font-semibold uppercase block mb-2">The Fourth Lily &mdash; Mystery</span>
+                    <h3 class="text-4xl font-light font-[--font-title] text-white mb-6">Sacred Rarity</h3>
+                    <blockquote class="border-l-2 border-[--rose-gold] pl-4 italic text-white/90 text-lg mb-6 leading-relaxed">
+                        "The rarest flowers never compete to be seen. They simply bloom."
+                    </blockquote>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        A solitary blue bloom resting next to still waters. This represents the emotional center of the garden, where things slow, the winds calm, and we surrender fully to God’s plan—knowing some bonds cannot be explained, only cherished.
+                    </p>
+                </div>
+                <div class="flex justify-center order-1 md:order-2">
+                    <svg class="w-64 h-64 text-white float-animate" viewBox="0 0 100 100" fill="currentColor">
+                        <defs>
+                            <radialGradient id="lily4-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff" />
+                                <stop offset="65%" stop-color="var(--blue-lily-glow)" />
+                                <stop offset="100%" stop-color="transparent" />
+                            </radialGradient>
+                        </defs>
+                        <g filter="drop-shadow(0 15px 15px rgba(123,164,207,0.3))">
+                            <path d="M50 90 C30 70 15 45 25 25 C30 15 45 35 50 15 C55 35 70 15 75 25 C85 45 70 70 50 90 Z" fill="url(#lily4-glow)" />
+                            <path d="M50 90 C42 75 32 60 38 40 M50 90 C58 75 68 60 62 40" stroke="var(--blue-lily-glow)" stroke-width="0.8" fill="none" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACT III: THE HEART OF THE GARDEN -->
+        <section class="min-height-screen relative py-40 flex flex-col items-center justify-center" id="sunrise-zone">
+            <div class="absolute inset-0 bg-gradient-to-t from-[--rose-gold]/15 via-amber-500/5 to-transparent opacity-0 transition-opacity duration-[3s]" id="sunrise-color-glow"></div>
+            <div class="max-w-4xl w-full text-center px-6 story-block opacity-0 translate-y-12 transition-all duration-1000 z-10">
+                <div class="mb-12 flex justify-center relative">
+                    <div class="absolute w-64 h-64 bg-amber-200/10 rounded-full blur-2xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
+                    <svg class="w-80 h-80 text-[--rose-gold] sway-animate" viewBox="0 0 200 200" fill="currentColor">
+                        <path d="M100 200 C100 170 95 150 90 130 C90 120 100 100 110 80 C112 70 115 60 110 50" stroke="var(--rose-gold)" stroke-width="4" fill="none"/>
+                        <path d="M100 140 C85 110 70 95 60 90 C55 85 50 80 55 70" stroke="var(--rose-gold)" stroke-width="2.5" fill="none"/>
+                        <path d="M104 110 C120 95 135 90 145 75 C150 70 155 60 145 55" stroke="var(--rose-gold)" stroke-width="2.5" fill="none"/>
+                        <circle cx="110" cy="45" r="18" fill="var(--blush-pink)" opacity="0.4" />
+                        <circle cx="55" cy="65" r="15" fill="var(--blush-pink)" opacity="0.3" />
+                        <circle cx="145" cy="55" r="18" fill="var(--blush-pink)" opacity="0.3" />
+                        <circle cx="100" cy="60" r="22" fill="var(--rose-gold-light)" opacity="0.35" />
+                        <circle cx="120" cy="50" r="12" fill="white" opacity="0.25" />
+                        <circle cx="115" cy="40" r="2.5" fill="var(--champagne)" />
+                        <circle cx="95" cy="55" r="2.5" fill="var(--champagne)" />
+                        <circle cx="60" cy="65" r="2" fill="var(--champagne)" />
+                        <circle cx="140" cy="50" r="2" fill="var(--champagne)" />
+                    </svg>
+                </div>
+
+                <div class="master-inscription">
+                    <p class="font-[--font-title] text-2xl md:text-4xl text-white/90 font-light leading-relaxed mb-12">
+                        "Every petal preserved a memory.<br>
+                        Every lily revealed a truth.<br>
+                        Every season nurtured a soul.<br>
+                        And every path in this garden has quietly led here&mdash;"
+                    </p>
+                    <h3 class="text-4xl md:text-7xl font-light font-[--font-title] tracking-widest text-[--rose-gold-light] mb-12 uppercase">
+                        Oluwanifemi Dorcas Agboola
+                    </h3>
+                    <blockquote class="font-[--font-script] text-5xl md:text-7xl text-[--rose-gold] mb-12">
+                        "Happy Birthday, My Lady."
+                    </blockquote>
+                </div>
+
+                <!-- Final Letter Block -->
+                <div class="max-w-2xl mx-auto text-left border-t border-[--rose-gold]/20 pt-12 mt-12 bg-black/30 p-8 rounded-xl backdrop-blur-md">
+                    <p class="text-base leading-relaxed text-white/80 mb-6 font-light">
+                        Dearest Oluwanifemi,
+                    </p>
+                    <p class="text-base leading-relaxed text-white/80 mb-6 font-light">
+                        As you mark this beautifully significant milestone of twenty years, my heart overflows with gratitude for the person you have become. Each petal of this garden has been a quiet witness to the grace carrying your journey, and each lily mirrors a beauty in your soul that runs far deeper than words can ever hold.
+                    </p>
+                    <p class="text-base leading-relaxed text-white/80 mb-6 font-light">
+                        In you, I have found a sanctuary, a quiet elegance, and a covenant of love that grows more beautiful with each passing season. May the One who planted you continue to nurture you, protect your steps, and guide your future into the magnificent design He prepared for you long before the world knew your name.
+                    </p>
+                    <p class="text-base leading-relaxed text-white/80 mb-12 font-light">
+                        You have never walked alone, and as we look toward tomorrow, my prayer remains steadfast: to walk faithfully by your side through every season still to bloom.
+                    </p>
+                    <div class="text-right">
+                        <p class="font-[--font-serif-body] text-white/50 italic mb-1">Forever your man,</p>
+                        <p class="font-[--font-title] text-xl text-[--rose-gold-light] tracking-wider uppercase font-semibold">Kale Eriayo Timothy</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- INTERACTIVE WEATHERED JOURNAL MODAL -->
+    <div class="fixed inset-0 z-[200] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md opacity-0 transition-opacity duration-500" id="journal-modal">
+        <div class="relative w-full max-w-4xl journal-book h-[620px] rounded-lg overflow-hidden transform scale-95 transition-transform duration-500 flex flex-col">
+            <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-8 -ml-4 book-spine z-10 pointer-events-none"></div>
+            <div class="p-6 pb-2 flex justify-between items-center z-20 pl-8 bg-[#faf6f0]/20 border-b border-[#d4c4b5]/30">
+                <span class="text-xs font-semibold tracking-widest text-[#5b6c52] uppercase flex items-center gap-2">
+                    <span>📖</span> The Weathered Journal &mdash; Chronology of the Petals
+                </span>
+                <button class="w-8 h-8 rounded-full flex items-center justify-center border border-[#d4c4b5]/60 text-[#5b6c52] hover:bg-black/5 font-semibold text-lg transition-all" id="journal-close-btn">&times;</button>
+            </div>
+
+            <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative bg-transparent">
+                <div class="flex-1 overflow-y-auto px-8 md:px-12 py-8 border-r border-[#d4c4b5]/40 journal-page-leaf flex flex-col" id="journal-page-left"></div>
+                <div class="flex-1 overflow-y-auto px-8 md:px-12 py-8 journal-page-leaf flex flex-col" id="journal-page-right"></div>
+            </div>
+
+            <div class="p-5 border-t border-[#d4c4b5]/40 flex justify-between items-center px-8 z-20 bg-[#f5ecd8]/30">
+                <button id="journal-prev" class="text-xs tracking-widest text-[#5b6c52] font-bold uppercase disabled:opacity-30 disabled:pointer-events-none transition-colors hover:text-black">&larr; Prev Page</button>
+                <span class="text-xs text-[#2c2520]/60 font-mono tracking-wider" id="journal-page-indicator">Spread 1 / 5</span>
+                <button id="journal-next" class="text-xs tracking-widest text-[#5b6c52] font-bold uppercase disabled:opacity-30 disabled:pointer-events-none transition-colors hover:text-black">Next Page &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC AND SMART DEBUGGING SYNTH ENGINE -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const particleField = document.getElementById("particle-field");
+            const enterBtn = document.getElementById("enter-garden-btn");
+            const gateScreen = document.getElementById("gate-screen");
+            const leftGate = document.getElementById("left-gate");
+            const rightGate = document.getElementById("right-gate");
+            const gateContent = document.getElementById("gate-content");
+            const mainGardenWalk = document.getElementById("main-garden-walk");
+            const resetJourney = document.getElementById("reset-journey");
+            
+            const soundToggle = document.getElementById("sound-toggle");
+            const soundIndicator = document.getElementById("sound-indicator");
+            const soundText = document.getElementById("sound-text");
+            const bgMusic = document.getElementById("bg-music");
+            const errorPanel = document.getElementById("audio-error-panel");
+
+            let audioRunning = false;
+            let currentMode = "fireflies"; 
+            let audioCtx = null;
+            let synthInterval = null;
+
+            // SMART AUDIO TROUBLESHOOTER POPUP
+            function showAudioTroubleshooter(err) {
+                console.warn("Smart Troubleshooter caught loading error:", err);
+                errorPanel.classList.remove("hidden");
+                errorPanel.classList.add("animate-bounce");
+                setTimeout(() => errorPanel.classList.remove("animate-bounce"), 1000);
+            }
+
+            // Track standard HTML5 Media Error Events
+            bgMusic.addEventListener("error", (e) => {
+                showAudioTroubleshooter(bgMusic.error);
+            });
+
+            function playSynthNode() {
+                if (!audioRunning) return;
+                try {
+                    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                    const now = audioCtx.currentTime;
+                    const progressions = [
+                        [52, 55, 60, 64], 
+                        [53, 57, 60, 64], 
+                        [55, 59, 62, 67], 
+                        [57, 60, 64, 67]  
+                    ];
+                    
+                    const rootNotes = progressions[Math.floor(Math.random() * progressions.length)];
+                    rootNotes.forEach((midiNote, idx) => {
+                        const freq = Math.pow(2, (midiNote - 69) / 12) * 440;
+                        const osc = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+                        
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.15); 
+                        
+                        gainNode.gain.setValueAtTime(0, now);
+                        gainNode.gain.linearRampToValueAtTime(0.015, now + 0.1 + idx * 0.1);
+                        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 3 + idx * 0.5);
+                        
+                        osc.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        
+                        osc.start(now);
+                        osc.stop(now + 4);
+                    });
+                } catch(e) {
+                    console.log("AudioSynth deferred:", e);
+                }
+            }
+
+            function startCelestialSynth() {
+                if (synthInterval) clearInterval(synthInterval);
+                synthInterval = setInterval(playSynthNode, 4000);
+            }
+
+            function stopCelestialSynth() {
+                if (synthInterval) clearInterval(synthInterval);
+            }
+
+            // Playback Actions
+            soundToggle.addEventListener("click", () => {
+                if (!audioRunning) {
+                    audioRunning = true;
+                    // Attempt physical MP3 playback
+                    bgMusic.play().then(() => {
+                        soundText.textContent = "Playing: Honey I Love You";
+                        soundIndicator.className = "w-2 h-2 rounded-full bg-green-400 animate-pulse";
+                        errorPanel.classList.add("hidden"); // Hide warnings if it successfully buffered
+                    }).catch((err) => {
+                        // Trigger fallback to Synth + Diagnostics
+                        showAudioTroubleshooter(err);
+                        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                        if (audioCtx.state === "suspended") audioCtx.resume();
+                        startCelestialSynth();
+                        soundText.textContent = "Ambient Synthesizer Engaged";
+                        soundIndicator.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                    });
+                } else {
+                    audioRunning = false;
+                    bgMusic.pause();
+                    stopCelestialSynth();
+                    soundText.textContent = "Sound Muted";
+                    soundIndicator.className = "w-2 h-2 rounded-full bg-red-400";
+                }
+            });
+
+            // Particles Systems
+            function spawnVisualParticle() {
+                const element = document.createElement("div");
+                element.className = "absolute rounded-full pointer-events-none transition-all";
+                let size = Math.random() * 3 + 2;
+                
+                if (currentMode === "fireflies") {
+                    element.style.background = "#fff6cc";
+                    element.style.boxShadow = "0 0 10px 4px var(--firefly-glow)";
+                } else if (currentMode === "petals") {
+                    size = Math.random() * 12 + 6;
+                    element.style.background = "linear-gradient(135deg, rgba(255,245,245,0.9) 0%, rgba(252,218,215,0.9) 100%)";
+                    element.style.borderRadius = "70% 30% 70% 30% / 60% 40% 60% 40%";
+                    element.style.boxShadow = "0 2px 5px rgba(0,0,0,0.06)";
+                } else if (currentMode === "sunrise-dust") {
+                    element.style.background = "#b76e79";
+                    element.style.boxShadow = "0 0 12px 3px rgba(224,176,182,0.6)";
+                }
+
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                element.style.left = `${Math.random() * 110 - 5}vw`;
+                
+                if (currentMode === "petals") {
+                    element.style.top = "-20px";
+                } else {
+                    element.style.top = `${Math.random() * 100}vh`;
+                }
+
+                element.style.opacity = Math.random() * 0.7 + 0.3;
+                const moveTime = Math.random() * 7 + 7;
+                element.style.transition = `top ${moveTime}s linear, left ${moveTime}s linear, transform ${moveTime}s ease-out, opacity ${moveTime}s ease-out`;
+
+                particleField.appendChild(element);
+
+                setTimeout(() => {
+                    if (currentMode === "petals") {
+                        element.style.top = "105vh";
+                        element.style.left = `${parseFloat(element.style.left) + (Math.random() * 20 + 5)}vw`;
+                        element.style.transform = `rotate(${Math.random() * 360}deg) rotateY(${Math.random() * 180}deg)`;
+                    } else {
+                        element.style.top = `${Math.random() * 100}vh`;
+                        element.style.left = `${Math.random() * 100}vw`;
+                        element.style.opacity = "0";
+                    }
+                }, 50);
+
+                setTimeout(() => { element.remove(); }, moveTime * 1000);
+            }
+
+            setInterval(spawnVisualParticle, 300);
+            for (let i = 0; i < 25; i++) spawnVisualParticle();
+
+            // Swing Open Gate
+            function openTheGates() {
+                if (!audioRunning) {
+                    soundToggle.click();
+                }
+                leftGate.style.transform = "translateX(-100%) rotateY(-90deg)";
+                rightGate.style.transform = "translateX(100%) rotateY(90deg)";
+                gateContent.style.transform = "scale(0.9) translateY(20px)";
+                gateContent.style.opacity = "0";
+
+                setTimeout(() => {
+                    gateScreen.style.opacity = "0";
+                    gateScreen.style.transform = "translateY(-10px)";
+                    
+                    setTimeout(() => {
+                        gateScreen.style.display = "none";
+                        document.body.classList.remove("gate-active");
+                        document.body.classList.add("garden-released");
+                        
+                        mainGardenWalk.style.display = "block";
+                        setTimeout(() => {
+                            mainGardenWalk.style.opacity = "1";
+                            currentMode = "petals";
+                        }, 50);
+                    }, 1500);
+                }, 1000);
+            }
+
+            enterBtn.addEventListener("click", openTheGates);
+            document.getElementById("gate-lily-interact").addEventListener("click", openTheGates);
+
+            resetJourney.addEventListener("click", () => {
+                leftGate.style.transform = "none";
+                rightGate.style.transform = "none";
+                gateContent.style.transform = "none";
+                gateContent.style.opacity = "1";
+                gateScreen.style.display = "flex";
+                setTimeout(() => {
+                    gateScreen.style.opacity = "1";
+                    gateScreen.style.transform = "none";
+                    document.body.classList.add("gate-active");
+                    document.body.classList.remove("garden-released");
+                    mainGardenWalk.style.display = "none";
+                    mainGardenWalk.style.opacity = "0";
+                    currentMode = "fireflies";
+                    document.body.classList.remove("sunrise-active");
+                    errorPanel.classList.add("hidden");
+                }, 50);
+            });
+
+            // Fade scroll animations
+            const storyBlocks = document.querySelectorAll(".story-block");
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove("opacity-0", "translate-y-12");
+                        entry.target.classList.add("opacity-100", "translate-y-0");
+                    }
+                });
+            }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+            storyBlocks.forEach(block => observer.observe(block));
+
+            // Sunrise Trigger
+            const sunriseZone = document.getElementById("sunrise-zone");
+            const sunriseColorGlow = document.getElementById("sunrise-color-glow");
+            const sunriseObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        document.body.classList.add("sunrise-active");
+                        sunriseColorGlow.style.opacity = "1";
+                        currentMode = "sunrise-dust";
+                    } else {
+                        document.body.classList.remove("sunrise-active");
+                        sunriseColorGlow.style.opacity = "0";
+                        currentMode = "petals";
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            sunriseObserver.observe(sunriseZone);
+
+            // Journal Pagination Engine
+            const journalModal = document.getElementById("journal-modal");
+            const journalCloseBtn = document.getElementById("journal-close-btn");
+            const journalPageLeft = document.getElementById("journal-page-left");
+            const journalPageRight = document.getElementById("journal-page-right");
+            const journalPrev = document.getElementById("journal-prev");
+            const journalNext = document.getElementById("journal-next");
+            const journalPageIndicator = document.getElementById("journal-page-indicator");
+
+            const journalPages = [
+                {
+                    title: "Page I &bull; Botanical Registry",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-6 text-[#5b6c52] font-[--font-title] text-2xl text-center font-light">"Every flower here remembers."</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">This ledger keeps the quiet history of a blossom carrying nineteen seasons of warmth, faith, and patience.</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">Welcome, Nifemi, to the chronicled petals of your garden. Flip through these pages to see what has been grown specifically for you.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf I &bull; Foreword</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page II &bull; The Dedication",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"A letter of introduction"</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">My beloved Oluwanifemi,</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">As you step into your twentieth year, I wanted to build a space where you could touch the words, prayers, and promises that have carried us to this very moment.</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">Every petal recorded here represents a day, a month, or an unspoken longing across the miles. Let yourself wander slowly.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf II &bull; Dedication</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page III &bull; Petals 1 to 5",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"Seeds in the Quiet Earth"</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 1 &bull; Nurtured Beginnings</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">"Long before the world knew your name, Heaven already did." Before we understood the design, a seed was planted in perfect love.</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 5 &bull; The Safe Harbor</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">The early realization that speaking with you brought a peace unlike anything else. Trust began to bloom in the quiet.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf III &bull; Early Roots</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page IV &bull; Petals 6 to 10",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"The Emergence of Light"</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 7 &bull; Shared Safe Haven</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">"In your smile, I found my shelter." Safe conversations where the noise of the world dimmed and we could simply be ourselves.</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 10 &bull; Boundless Laughter</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">Joy isn't loud; it is the gentle laughter shared over nothing and everything, stitching our hearts closer with every word.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf IV &bull; Blooming Joy</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page V &bull; Petals 11 to 15",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"Fortress of Peace"</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 12 &bull; Steady Presence</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">Even when distances kept us physically apart, our thoughts walked the same pathways, resting under the same grace.</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 15 &bull; The Unfolding Covenant</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">A promise to honor your noble character, protect your heart, and seek active forgiveness and grace daily over easy words.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf V &bull; Steady Trust</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page VI &bull; The First Lilies",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"Sanctuary & Majesty"</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">Our sanctuary bloomed first as an emotional shelter—the white lily representing innocence and absolute devotion.</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">Then came Majesty, celebrating your noble character. True dignity does not demand attention; it shines in your quiet standard-bearing gentleness.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf VI &bull; Sanctuary</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page VII &bull; Petals 16 to 19",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"Threshold of Sovereignty"</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 18 &bull; Deepening Devotion</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">Watching your faith anchor you through life's tests. Your walk with God has consistently been the light guiding my own steps.</p>
+                                <p class="text-xs uppercase tracking-widest text-[--rose-gold] font-bold mb-2">Petal 19 &bull; Entering Twenty</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">The threshold. The final petal of your teens drifts softly onto the forest floor, completing a beautiful, sacred chapter.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf VII &bull; End of Teens</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page VIII &bull; The Blue Mystery",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"Rarity & Surrender"</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">Beside the still waters sits the Blue Lily. It represents the quiet center of our souls where the winds of life calm down entirely.</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">Here, we do not struggle to explain the beauty of this bond—we simply entrust it to God, knowing some blessings are sacred mysteries designed by Him alone.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf VIII &bull; Rare Blue</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page IX &bull; The Twentieth Petal",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl text-center font-bold">"And here, you bloom."</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80 text-center font-light">"Some flowers bloom for a season.<br>Others become the garden."</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80 text-center">Oluwanifemi, you have entered twenty. This is the coronation of your grace, your warmth, and your magnificent spirit.</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf IX &bull; Coronation</div>
+                        </div>
+                    `
+                },
+                {
+                    title: "Page X &bull; Timothy's Dedication",
+                    content: `
+                        <div class="flex flex-col h-full justify-between">
+                            <div>
+                                <p class="italic mb-4 text-[#5b6c52] font-[--font-title] text-xl">"My Perpetual Promise"</p>
+                                <p class="text-sm leading-relaxed mb-4 text-[#2c3531]/80">Through every season still to unfold, through every rain and golden morning, my pledge is to walk faithfully beside you.</p>
+                                <p class="text-sm leading-relaxed text-[#2c3531]/80">You are my sanctuary, my covenant, and my favorite place in all of God's creation.</p>
+                                <p class="text-right text-sm font-semibold text-[--rose-gold] mt-4 font-serif">With all my love,<br>Timothy</p>
+                            </div>
+                            <div class="mt-auto pt-6 text-center text-xs text-[--rose-gold]/50 font-serif">Leaf X &bull; Forever</div>
+                        </div>
+                    `
+                }
+            ];
+
+            let activeSpreadIndex = 0;
+
+            function renderJournalPage() {
+                const isDesktop = window.innerWidth >= 768;
+                if (isDesktop) {
+                    const leftIndex = activeSpreadIndex * 2;
+                    const rightIndex = leftIndex + 1;
+                    const leftPage = journalPages[leftIndex];
+                    const rightPage = journalPages[rightIndex];
+
+                    journalPageLeft.style.display = "flex";
+                    journalPageRight.style.display = "flex";
+
+                    journalPageLeft.innerHTML = `
+                        <div class="mb-4">
+                            <span class="text-xs uppercase tracking-wider text-[--rose-gold] font-bold block mb-2">${leftPage.title}</span>
+                            <div class="w-12 h-[1px] bg-[--rose-gold]/30"></div>
+                        </div>
+                        <div class="flex-1">${leftPage.content}</div>
+                    `;
+
+                    journalPageRight.innerHTML = `
+                        <div class="mb-4">
+                            <span class="text-xs uppercase tracking-wider text-[--rose-gold] font-bold block mb-2">${rightPage.title}</span>
+                            <div class="w-12 h-[1px] bg-[--rose-gold]/30"></div>
+                        </div>
+                        <div class="flex-1">${rightPage.content}</div>
+                    `;
+
+                    journalPageIndicator.textContent = `Spread ${activeSpreadIndex + 1} / ${journalPages.length / 2}`;
+                    journalPrev.disabled = activeSpreadIndex === 0;
+                    journalNext.disabled = activeSpreadIndex === (journalPages.length / 2) - 1;
+                } else {
+                    const pageIndex = activeSpreadIndex;
+                    const page = journalPages[pageIndex];
+
+                    journalPageLeft.style.display = "flex";
+                    journalPageRight.style.display = "none";
+
+                    journalPageLeft.innerHTML = `
+                        <div class="mb-4">
+                            <span class="text-xs uppercase tracking-wider text-[--rose-gold] font-bold block mb-2">${page.title}</span>
+                            <div class="w-12 h-[1px] bg-[--rose-gold]/30"></div>
+                        </div>
+                        <div class="flex-1">${page.content}</div>
+                    `;
+
+                    journalPageIndicator.textContent = `Page ${pageIndex + 1} / ${journalPages.length}`;
+                    journalPrev.disabled = pageIndex === 0;
+                    journalNext.disabled = pageIndex === journalPages.length - 1;
+                }
+            }
+
+            document.getElementById("journal-trigger-btn").addEventListener("click", () => {
+                journalModal.classList.remove("hidden");
+                journalModal.classList.add("flex");
+                setTimeout(() => {
+                    journalModal.classList.remove("opacity-0");
+                    journalModal.querySelector(".journal-book").classList.remove("scale-95");
+                }, 50);
+                activeSpreadIndex = 0;
+                renderJournalPage();
+            });
+
+            function closeJournal() {
+                journalModal.classList.add("opacity-0");
+                journalModal.querySelector(".journal-book").classList.add("scale-95");
+                setTimeout(() => {
+                    journalModal.classList.add("hidden");
+                    journalModal.classList.remove("flex");
+                }, 500);
+            }
+
+            journalCloseBtn.addEventListener("click", closeJournal);
+            journalPrev.addEventListener("click", () => {
+                if (activeSpreadIndex > 0) {
+                    activeSpreadIndex--;
+                    renderJournalPage();
+                }
+            });
+
+            journalNext.addEventListener("click", () => {
+                const isDesktop = window.innerWidth >= 768;
+                const maxIndex = isDesktop ? (journalPages.length / 2) - 1 : journalPages.length - 1;
+                if (activeSpreadIndex < maxIndex) {
+                    activeSpreadIndex++;
+                    renderJournalPage();
+                }
+            });
+
+            window.addEventListener("resize", () => {
+                if (journalModal.classList.contains("flex")) {
+                    renderJournalPage();
+                }
+            });
+
+            // Stones data
+            const pathwayData = [
+                { id: 1, label: "01", title: "Psalm 139:14", text: "You are fearfully and wonderfully made; your soul knows it full well." },
+                { id: 2, label: "02", title: "Loved First", text: "Long before you ever searched for love, Heaven already embraced you." },
+                { id: 3, label: "03", title: "Quiet Strength", text: "Dignity is carried not in loud voices, but in standard-bearing gentleness." },
+                { id: 4, label: "04", title: "Jeremiah 29:11", text: "For I know the plans I have for you, plans to prosper you and not to harm you." },
+                { id: 5, label: "05", title: "Faithful Grace", text: "Your past season has been held entirely in the palm of His hand." },
+                { id: 6, label: "06", title: "Sacred Peace", text: "You have never walked this garden of life alone." }
+            ];
+
+            const stonesContainer = document.getElementById("stepping-stones-container");
+            const verseBox = document.getElementById("stone-verse-box");
+            const verseTitle = document.getElementById("stone-verse-title");
+            const verseContent = document.getElementById("stone-verse-content");
+
+            pathwayData.forEach(stone => {
+                const btn = document.createElement("button");
+                btn.className = "stepping-stone w-12 h-12 rounded-full text-white/70 font-mono text-xs font-semibold focus:outline-none flex items-center justify-center";
+                btn.textContent = stone.label;
+                
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".stepping-stone").forEach(s => s.classList.remove("stone-active"));
+                    btn.classList.add("stone-active");
+                    verseTitle.textContent = stone.title;
+                    verseContent.textContent = `"${stone.text}"`;
+                    
+                    verseBox.classList.remove("hidden");
+                    setTimeout(() => {
+                        verseBox.classList.remove("opacity-0", "scale-95");
+                        verseBox.classList.add("opacity-100", "scale-100");
+                    }, 50);
+                });
+
+                stonesContainer.appendChild(btn);
+            });
+        });
+    </script>
+</body>
+</html>
